@@ -1,832 +1,427 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Official Verification Portal | Lucknow Computer Academy</title>
 
-    <title>Official Verification Portal | Lucknow Computer Academy</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
-
-    <style>
-
-        @keyframes pulseGlow {
-            0% {
-                opacity: 0.85;
-                transform: scale(1);
-            }
-
-            50% {
-                opacity: 1;
-                transform: scale(1.01);
-            }
-
-            100% {
-                opacity: 0.85;
-                transform: scale(1);
-            }
-        }
-
-        .animated-subtext {
-            animation: pulseGlow 3s ease-in-out infinite;
-        }
-
-    </style>
-
+<style>
+@keyframes pulseGlow {
+  0%,100% { opacity:.85; transform:scale(1); }
+  50% { opacity:1; transform:scale(1.01); }
+}
+.animated-subtext { animation:pulseGlow 3s ease-in-out infinite; }
+</style>
 </head>
-
 
 <body class="bg-gray-100 text-gray-800 font-sans min-h-screen flex flex-col justify-between">
 
+<header class="bg-white border-b border-gray-200 shadow-sm py-8 px-4 text-center">
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl md:text-5xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-blue-900 via-indigo-800 to-blue-600 uppercase drop-shadow-sm">
+      Lucknow Computer Academy
+    </h1>
+    <div class="flex items-center justify-center gap-2 mt-2">
+      <p class="text-xs md:text-sm text-blue-700 font-bold tracking-widest uppercase animated-subtext">
+        Official Certificate and Marksheet Verification Portal
+      </p>
+      <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.99 15l-4.5-4.5 1.41-1.41L10.01 14.17l7.59-7.59 1.41 1.41-9 9z"/>
+      </svg>
+    </div>
+  </div>
+</header>
 
-    <!-- ================= HEADER ================= -->
+<main class="max-w-2xl w-full mx-auto my-10 p-6 md:p-8 bg-white border border-gray-200 rounded-xl shadow-md">
 
-    <header class="bg-white border-b border-gray-200 shadow-sm py-8 px-4 text-center">
+  <div class="space-y-4 mb-6">
+    <div>
+      <label for="searchInput" class="block text-xs uppercase tracking-wider mb-1.5 text-gray-600 font-bold">
+        Enter Roll Number or Certificate ID:
+      </label>
+      <input type="text" id="searchInput" placeholder="e.g. 123456"
+      class="w-full bg-gray-50 border border-gray-300 text-gray-900 px-4 py-3 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 uppercase text-sm font-medium transition-all">
+    </div>
 
-        <div class="max-w-4xl mx-auto">
+    <div>
+      <label for="dobInput" class="block text-xs uppercase tracking-wider mb-1.5 text-gray-600 font-bold">
+        Date of Birth (DOB):
+      </label>
+      <input type="date" id="dobInput"
+      class="w-full bg-gray-50 border border-gray-300 text-gray-900 px-4 py-3 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 text-sm font-medium transition-all">
+    </div>
 
-            <h1
-                class="text-3xl md:text-5xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-blue-900 via-indigo-800 to-blue-600 uppercase drop-shadow-sm">
+    <button type="button" id="verifyButton" onclick="verifyStudent()"
+    class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-lg transition-all shadow-sm text-sm cursor-pointer tracking-wide">
+      Verify Record
+    </button>
+  </div>
 
-                Lucknow Computer Academy
+  <div id="loader" class="hidden flex-col items-center justify-center py-8 space-y-3">
+    <div class="w-10 h-10 border-4 border-gray-200 border-t-blue-600 rounded-full animate-spin"></div>
+    <p class="text-xs text-gray-500 font-medium">Verifying record...</p>
+  </div>
 
-            </h1>
+  <div id="resultContainer" class="hidden transition-all duration-300 opacity-0 border border-gray-300 rounded-lg bg-white overflow-hidden shadow-sm">
 
+    <div class="bg-blue-50 px-4 py-3 border-b border-gray-200 flex justify-between items-center">
+      <div class="flex items-center gap-1.5">
+        <span class="text-xs font-bold text-blue-900 uppercase tracking-wider">Verification Successful</span>
+        <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.99 15l-4.5-4.5 1.41-1.41L10.01 14.17l7.59-7.59 1.41 1.41-9 9z"/>
+        </svg>
+      </div>
+      <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-semibold">Genuine Record</span>
+    </div>
 
-            <div class="flex items-center justify-center gap-2 mt-2">
+    <div class="flex flex-col md:flex-row p-5 gap-6 items-center">
+      <div class="w-full text-xs md:text-sm space-y-2.5">
 
-                <p
-                    class="text-xs md:text-sm text-blue-700 font-bold tracking-widest uppercase animated-subtext">
-
-                    Official Certificate and Marksheet Verification Portal
-
-                </p>
-
-
-                <!-- Verified Icon -->
-
-                <svg
-                    class="w-5 h-5 text-blue-600"
-                    fill="currentColor"
-                    viewBox="0 0 24 24">
-
-                    <path
-                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.99 15l-4.5-4.5 1.41-1.41L10.01 14.17l7.59-7.59 1.41 1.41-9 9z"/>
-
-                </svg>
-
-            </div>
-
+        <div class="flex border-b border-gray-100 pb-2">
+          <span class="w-36 text-gray-500 font-semibold">Roll Number:</span>
+          <span id="sRoll" class="text-gray-900 font-bold"></span>
         </div>
 
-    </header>
-
-
-
-    <!-- ================= MAIN ================= -->
-
-    <main
-        class="max-w-2xl w-full mx-auto my-10 p-6 md:p-8 bg-white border border-gray-200 rounded-xl shadow-md">
-
-
-        <!-- SEARCH SECTION -->
-
-        <div class="space-y-4 mb-6">
-
-
-            <!-- Roll Number -->
-
-            <div>
-
-                <label
-                    for="searchInput"
-                    class="block text-xs uppercase tracking-wider mb-1.5 text-gray-600 font-bold">
-
-                    Enter Roll Number or Certificate ID:
-
-                </label>
-
-
-                <input
-                    type="text"
-                    id="searchInput"
-                    placeholder="e.g. LCA001"
-                    class="w-full bg-gray-50 border border-gray-300 text-gray-900 px-4 py-3 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 uppercase text-sm font-medium transition-all">
-
-            </div>
-
-
-
-            <!-- DOB -->
-
-            <div>
-
-                <label
-                    for="dobInput"
-                    class="block text-xs uppercase tracking-wider mb-1.5 text-gray-600 font-bold">
-
-                    Date of Birth (DOB):
-
-                </label>
-
-
-                <input
-                    type="date"
-                    id="dobInput"
-                    class="w-full bg-gray-50 border border-gray-300 text-gray-900 px-4 py-3 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 text-sm font-medium transition-all">
-
-            </div>
-
-
-
-            <!-- VERIFY BUTTON -->
-
-            <button
-                onclick="verifyStudent()"
-                class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-lg transition-all shadow-sm text-sm cursor-pointer tracking-wide">
-
-                Verify Record
-
-            </button>
-
+        <div class="flex border-b border-gray-100 pb-2">
+          <span class="w-36 text-gray-500 font-semibold">Registration No:</span>
+          <span id="sReg" class="text-gray-900 font-bold"></span>
         </div>
 
-
-
-        <!-- ================= LOADER ================= -->
-
-        <div
-            id="loader"
-            class="hidden flex flex-col items-center justify-center py-8 space-y-3">
-
-            <div
-                class="w-10 h-10 border-4 border-gray-200 border-t-blue-600 rounded-full animate-spin">
-            </div>
-
-            <p class="text-xs text-gray-500 font-medium">
-
-                Fetching secure record from Firebase...
-
-            </p>
-
+        <div class="flex border-b border-gray-100 pb-2">
+          <span class="w-36 text-gray-500 font-semibold">Student Name:</span>
+          <span id="sName" class="text-gray-900 font-bold"></span>
         </div>
 
-
-
-        <!-- ================= RESULT ================= -->
-
-        <div
-            id="resultContainer"
-            class="hidden transition-all duration-300 opacity-0 border border-gray-300 rounded-lg bg-white overflow-hidden shadow-sm">
-
-
-            <!-- Result Header -->
-
-            <div
-                class="bg-blue-50 px-4 py-3 border-b border-gray-200 flex justify-between items-center">
-
-                <div class="flex items-center gap-1.5">
-
-                    <span
-                        class="text-xs font-bold text-blue-900 uppercase tracking-wider">
-
-                        Verification Successful
-
-                    </span>
-
-
-                    <svg
-                        class="w-4 h-4 text-blue-600"
-                        fill="currentColor"
-                        viewBox="0 0 24 24">
-
-                        <path
-                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.99 15l-4.5-4.5 1.41-1.41L10.01 14.17l7.59-7.59 1.41 1.41-9 9z"/>
-
-                    </svg>
-
-                </div>
-
-
-                <span
-                    class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-semibold">
-
-                    Genuine Record
-
-                </span>
-
-            </div>
-
-
-
-            <!-- STUDENT DETAILS -->
-
-            <div class="flex flex-col md:flex-row p-5 gap-6 items-center">
-
-
-                <div class="w-full text-xs md:text-sm space-y-2.5">
-
-
-                    <div class="flex border-b border-gray-100 pb-2">
-
-                        <span class="w-36 text-gray-500 font-semibold">
-                            Roll Number:
-                        </span>
-
-                        <span
-                            id="sRoll"
-                            class="text-gray-900 font-bold">
-                        </span>
-
-                    </div>
-
-
-
-                    <div class="flex border-b border-gray-100 pb-2">
-
-                        <span class="w-36 text-gray-500 font-semibold">
-                            Registration No:
-                        </span>
-
-                        <span
-                            id="sReg"
-                            class="text-gray-900 font-bold">
-                        </span>
-
-                    </div>
-
-
-
-                    <div class="flex border-b border-gray-100 pb-2">
-
-                        <span class="w-36 text-gray-500 font-semibold">
-                            Student Name:
-                        </span>
-
-                        <span
-                            id="sName"
-                            class="text-gray-900 font-bold">
-                        </span>
-
-                    </div>
-
-
-
-                    <div class="flex border-b border-gray-100 pb-2">
-
-                        <span class="w-36 text-gray-500 font-semibold">
-                            Father's Name:
-                        </span>
-
-                        <span
-                            id="sFather"
-                            class="text-gray-900 font-bold">
-                        </span>
-
-                    </div>
-
-
-
-                    <div class="flex border-b border-gray-100 pb-2">
-
-                        <span class="w-36 text-gray-500 font-semibold">
-                            Date of Birth:
-                        </span>
-
-                        <span
-                            id="sDob"
-                            class="text-gray-800 font-medium">
-                        </span>
-
-                    </div>
-
-
-
-                    <div class="flex border-b border-gray-100 pb-2">
-
-                        <span class="w-36 text-gray-500 font-semibold">
-                            Course Name:
-                        </span>
-
-                        <span
-                            id="sCourse"
-                            class="text-gray-800 font-medium">
-                        </span>
-
-                    </div>
-
-
-
-                    <div class="flex border-b border-gray-100 pb-2">
-
-                        <span class="w-36 text-gray-500 font-semibold">
-                            Duration:
-                        </span>
-
-                        <span
-                            id="sDuration"
-                            class="text-gray-800">
-                        </span>
-
-                    </div>
-
-
-
-                    <div class="flex border-b border-gray-100 pb-2">
-
-                        <span class="w-36 text-gray-500 font-semibold">
-                            Training Centre:
-                        </span>
-
-                        <span
-                            id="sCentreName"
-                            class="text-gray-800">
-                        </span>
-
-                    </div>
-
-
-
-                    <div class="flex pb-1">
-
-                        <span class="w-36 text-gray-500 font-semibold">
-                            Centre Address:
-                        </span>
-
-                        <span
-                            id="sCentreAddress"
-                            class="text-gray-700 text-xs">
-                        </span>
-
-                    </div>
-
-                </div>
-
-
-
-                <!-- PHOTO -->
-
-                <div
-                    class="flex flex-col items-center justify-center shrink-0">
-
-                    <div
-                        class="p-1 bg-white border-2 border-gray-300 rounded shadow-sm">
-
-                        <img
-                            id="studentPhoto"
-                            src=""
-                            alt="Student Photo"
-                            class="w-28 h-32 md:w-30 md:h-35 object-cover rounded bg-gray-100">
-
-                    </div>
-
-
-                    <span
-                        class="text-[10px] text-gray-500 mt-1.5 font-semibold">
-
-                        PASSPORT PHOTO
-
-                    </span>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- DOWNLOAD BUTTONS -->
-
-            <div
-                class="p-4 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row gap-3 justify-end">
-
-
-                <button
-                    onclick="downloadCertificate()"
-                    class="bg-white hover:bg-gray-100 border border-gray-300 text-gray-700 px-4 py-2.5 rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer">
-
-                    ✅ Download Certificate
-
-                </button>
-
-
-                <button
-                    onclick="downloadMarksheet()"
-                    class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2.5 rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer">
-
-                    ✅ Download Marksheet
-
-                </button>
-
-            </div>
-
+        <div class="flex border-b border-gray-100 pb-2">
+          <span class="w-36 text-gray-500 font-semibold">Father's Name:</span>
+          <span id="sFather" class="text-gray-900 font-bold"></span>
         </div>
 
-
-
-        <!-- ================= ERROR ================= -->
-
-        <div
-            id="errorContainer"
-            class="hidden text-red-600 text-center py-4 border border-red-200 bg-red-50 rounded-lg text-xs font-medium">
-
-            ⚠️ Invalid Roll Number or Date of Birth. Please verify your details in the database.
-
+        <div class="flex border-b border-gray-100 pb-2">
+          <span class="w-36 text-gray-500 font-semibold">Date of Birth:</span>
+          <span id="sDob" class="text-gray-800 font-medium"></span>
         </div>
 
-    </main>
-
-
-
-    <!-- ================= FOOTER ================= -->
-
-    <footer
-        class="bg-white border-t border-gray-200 text-center text-xs text-gray-500 py-4">
-
-        &copy; 2026 Lucknow Computer Academy. All Rights Reserved.
-
-    </footer>
-
-
-
-    <!-- ================= FIREBASE ================= -->
-
-    <script>
-
-
-        /* =====================================================
-           NEW FIREBASE CONFIG
-           OLD students-c0c55 REMOVED
-           ===================================================== */
-
-        const firebaseConfig = {
-
-            apiKey: "AIzaSyAv_OEsVFs_A0n57llxQt5xlrTOFJnxd_U",
-
-            authDomain: "certificate-ae309.firebaseapp.com",
-
-            projectId: "certificate-ae309",
-
-            storageBucket: "certificate-ae309.firebasestorage.app",
-
-            messagingSenderId: "854000315065",
-
-            appId: "1:854000315065:web:122009a6768ea73de60968",
-
-            measurementId: "G-R7DDNZZ2QB"
-
-        };
-
-
-        /* INITIALIZE FIREBASE */
-
-        firebase.initializeApp(firebaseConfig);
-
-        const db = firebase.firestore();
-
-
-        /* CURRENT STUDENT */
-
-        let currentStudent = null;
-
-
-
-        /* =====================================================
-           VERIFY STUDENT
-           ===================================================== */
-
-        async function verifyStudent() {
-
-
-            const query =
-                document
-                    .getElementById("searchInput")
-                    .value
-                    .trim()
-                    .toUpperCase();
-
-
-            const dobQuery =
-                document
-                    .getElementById("dobInput")
-                    .value
-                    .trim();
-
-
-            const resultBox =
-                document.getElementById("resultContainer");
-
-
-            const errorBox =
-                document.getElementById("errorContainer");
-
-
-            const loader =
-                document.getElementById("loader");
-
-
-            /* VALIDATION */
-
-            if (!query || !dobQuery) {
-
-                alert(
-                    "Please enter both Roll Number and Date of Birth."
-                );
-
-                return;
-            }
-
-
-            /* RESET */
-
-            resultBox.classList.add(
-                "hidden",
-                "opacity-0"
-            );
-
-
-            errorBox.classList.add("hidden");
-
-
-            loader.classList.remove("hidden");
-
-
-
-            try {
-
-
-                /* GET STUDENTS */
-
-                const snapshot =
-                    await db
-                        .collection("students")
-                        .get();
-
-
-                let foundStudent = null;
-
-
-
-                /* SEARCH */
-
-                snapshot.forEach(doc => {
-
-
-                    const data = doc.data();
-
-
-                    const rollValue =
-                        data.rollNo ||
-                        data.id ||
-                        doc.id ||
-                        "";
-
-
-                    const matchRoll =
-                        String(rollValue)
-                            .toUpperCase() === query;
-
-
-                    const matchDob =
-                        data.dob &&
-                        String(data.dob).trim() === dobQuery;
-
-
-                    if (
-                        matchRoll &&
-                        matchDob
-                    ) {
-
-                        foundStudent = data;
-
-                    }
-
-                });
-
-
-
-                /* HIDE LOADER */
-
-                loader.classList.add("hidden");
-
-
-
-                /* FOUND */
-
-                if (foundStudent) {
-
-
-                    currentStudent =
-                        foundStudent;
-
-
-                    document
-                        .getElementById("sRoll")
-                        .innerText =
-                        foundStudent.rollNo ||
-                        foundStudent.id ||
-                        "N/A";
-
-
-                    document
-                        .getElementById("sReg")
-                        .innerText =
-                        foundStudent.regNo ||
-                        foundStudent.registrationNo ||
-                        "N/A";
-
-
-                    document
-                        .getElementById("sName")
-                        .innerText =
-                        foundStudent.name ||
-                        "N/A";
-
-
-                    document
-                        .getElementById("sFather")
-                        .innerText =
-                        foundStudent.fatherName ||
-                        foundStudent["father's name"] ||
-                        foundStudent.fathersName ||
-                        "N/A";
-
-
-                    document
-                        .getElementById("sDob")
-                        .innerText =
-                        foundStudent.dob ||
-                        "N/A";
-
-
-                    document
-                        .getElementById("sCourse")
-                        .innerText =
-                        foundStudent.courseName ||
-                        "N/A";
-
-
-                    document
-                        .getElementById("sDuration")
-                        .innerText =
-                        foundStudent.courseDuration ||
-                        "N/A";
-
-
-                    document
-                        .getElementById("sCentreName")
-                        .innerText =
-                        foundStudent.centreName ||
-                        "N/A";
-
-
-                    document
-                        .getElementById("sCentreAddress")
-                        .innerText =
-                        foundStudent.centreAddress ||
-                        "N/A";
-
-
-                    document
-                        .getElementById("studentPhoto")
-                        .src =
-                        foundStudent.photoUrl ||
-                        "";
-
-
-
-                    /* SHOW RESULT */
-
-                    resultBox.classList.remove(
-                        "hidden"
-                    );
-
-
-                    setTimeout(
-                        () => {
-
-                            resultBox.classList.remove(
-                                "opacity-0"
-                            );
-
-                        },
-                        50
-                    );
-
-
-                }
-
-                /* NOT FOUND */
-
-                else {
-
-                    errorBox.classList.remove(
-                        "hidden"
-                    );
-
-                }
-
-
-            }
-
-
-            catch (err) {
-
-
-                loader.classList.add(
-                    "hidden"
-                );
-
-
-                console.error(
-                    "Firebase error:",
-                    err
-                );
-
-
-                alert(
-                    "Database connection error. Please check your Firestore rules."
-                );
-
-            }
-
+        <div class="flex border-b border-gray-100 pb-2">
+          <span class="w-36 text-gray-500 font-semibold">Course Name:</span>
+          <span id="sCourse" class="text-gray-800 font-medium"></span>
+        </div>
+
+        <div class="flex border-b border-gray-100 pb-2">
+          <span class="w-36 text-gray-500 font-semibold">Duration:</span>
+          <span id="sDuration" class="text-gray-800"></span>
+        </div>
+
+        <div class="flex border-b border-gray-100 pb-2">
+          <span class="w-36 text-gray-500 font-semibold">Training Centre:</span>
+          <span id="sCentreName" class="text-gray-800"></span>
+        </div>
+
+        <div class="flex pb-1">
+          <span class="w-36 text-gray-500 font-semibold">Centre Address:</span>
+          <span id="sCentreAddress" class="text-gray-700 text-xs"></span>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center justify-center shrink-0">
+        <div class="p-1 bg-white border-2 border-gray-300 rounded shadow-sm">
+          <img id="studentPhoto" src="" alt="Student Photo"
+          class="w-28 h-32 md:w-30 md:h-35 object-cover rounded bg-gray-100">
+        </div>
+        <span class="text-[10px] text-gray-500 mt-1.5 font-semibold">PASSPORT PHOTO</span>
+      </div>
+    </div>
+
+    <div class="p-4 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row gap-3 justify-end">
+      <button onclick="downloadCertificate()"
+      class="bg-white hover:bg-gray-100 border border-gray-300 text-gray-700 px-4 py-2.5 rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+        ✅ Download Certificate
+      </button>
+
+      <button onclick="downloadMarksheet()"
+      class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2.5 rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+        ✅ Download Marksheet
+      </button>
+    </div>
+  </div>
+
+  <div id="errorContainer" class="hidden text-red-600 text-center py-4 border border-red-200 bg-red-50 rounded-lg text-xs font-bold">
+    ❌ INVALID CANDIDATE
+  </div>
+</main>
+
+<footer class="bg-white border-t border-gray-200 text-center text-xs text-gray-500 py-4">
+  &copy; 2026 Lucknow Computer Academy. All Rights Reserved.
+</footer>
+
+<script>
+/* ORIGINAL FIREBASE PROJECT */
+const firebaseConfig = {
+  apiKey: "AIzaSyB9BilOzYbJ07M0x1lICNNk2Vlzc96lf1o",
+  authDomain: "students-c0c55.firebaseapp.com",
+  projectId: "students-c0c55",
+  storageBucket: "students-c0c55.firebasestorage.app",
+  messagingSenderId: "511134393510",
+  appId: "1:511134393510:web:8f0efc7fd298ffdd84c067",
+  measurementId: "G-CRZ968JDR6"
+};
+
+let db = null;
+let currentStudent = null;
+
+try {
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  db = firebase.firestore();
+} catch (error) {
+  console.error("Firebase initialization error:", error);
+}
+
+function cleanValue(value) {
+  if (value === null || value === undefined) return "";
+  return String(value).trim();
+}
+
+function normalizeId(value) {
+  return cleanValue(value).replace(/\s+/g, "").toUpperCase();
+}
+
+function normalizeDob(value) {
+  if (value === null || value === undefined || value === "") return "";
+
+  if (value && typeof value.toDate === "function") {
+    value = value.toDate();
+  }
+
+  if (value instanceof Date) {
+    if (isNaN(value.getTime())) return "";
+    return [
+      value.getFullYear(),
+      String(value.getMonth() + 1).padStart(2, "0"),
+      String(value.getDate()).padStart(2, "0")
+    ].join("-");
+  }
+
+  if (typeof value === "object" && value.seconds) {
+    return normalizeDob(new Date(value.seconds * 1000));
+  }
+
+  const raw = cleanValue(value);
+
+  let match = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (match) {
+    return `${match[1]}-${match[2].padStart(2,"0")}-${match[3].padStart(2,"0")}`;
+  }
+
+  match = raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  if (match) {
+    return `${match[3]}-${match[2].padStart(2,"0")}-${match[1].padStart(2,"0")}`;
+  }
+
+  return "";
+}
+
+function showInvalid() {
+  const errorBox = document.getElementById("errorContainer");
+  errorBox.textContent = "❌ INVALID CANDIDATE";
+  errorBox.classList.remove("hidden");
+}
+
+function getIdentifiers(data, docId) {
+  const fields = [
+    "rollNo",
+    "rollno",
+    "rollNumber",
+    "roll_number",
+    "certificateId",
+    "certificateID",
+    "certificateNo",
+    "certificateNumber",
+    "certNo",
+    "id"
+  ];
+
+  const identifiers = fields
+    .map(field => data[field])
+    .filter(value => value !== undefined && value !== null)
+    .map(normalizeId);
+
+  identifiers.push(normalizeId(docId));
+  return identifiers;
+}
+
+function setStudentDetails(student) {
+  const getValue = (...fields) => {
+    for (const field of fields) {
+      const value = student[field];
+      if (value !== undefined && value !== null && cleanValue(value) !== "") {
+        return cleanValue(value);
+      }
+    }
+    return "N/A";
+  };
+
+  document.getElementById("sRoll").textContent =
+    getValue("rollNo", "rollno", "rollNumber", "roll_number", "certificateId", "certificateNo", "id");
+
+  document.getElementById("sReg").textContent =
+    getValue("regNo", "registrationNo", "registrationNumber");
+
+  document.getElementById("sName").textContent =
+    getValue("name", "studentName", "fullName");
+
+  document.getElementById("sFather").textContent =
+    getValue("fatherName", "father's name", "fathersName", "father_name");
+
+  document.getElementById("sDob").textContent =
+    getValue("dob", "dateOfBirth", "date_of_birth");
+
+  document.getElementById("sCourse").textContent =
+    getValue("courseName", "course", "course_name");
+
+  document.getElementById("sDuration").textContent =
+    getValue("courseDuration", "duration", "course_duration");
+
+  document.getElementById("sCentreName").textContent =
+    getValue("centreName", "centerName", "instituteName");
+
+  document.getElementById("sCentreAddress").textContent =
+    getValue("centreAddress", "centerAddress", "instituteAddress", "address");
+
+  const photo = document.getElementById("studentPhoto");
+  const photoUrl = getValue("photoUrl", "photoURL", "photo", "imageUrl");
+
+  if (photoUrl !== "N/A") {
+    photo.src = photoUrl;
+    photo.style.display = "";
+  } else {
+    photo.removeAttribute("src");
+    photo.style.display = "none";
+  }
+}
+
+/* STUDENT VERIFICATION */
+async function verifyStudent() {
+  const query = normalizeId(document.getElementById("searchInput").value);
+  const dobQuery = normalizeDob(document.getElementById("dobInput").value);
+
+  const resultBox = document.getElementById("resultContainer");
+  const errorBox = document.getElementById("errorContainer");
+  const loader = document.getElementById("loader");
+  const button = document.getElementById("verifyButton");
+
+  resultBox.classList.add("hidden", "opacity-0");
+  errorBox.classList.add("hidden");
+  currentStudent = null;
+
+  if (!query || !dobQuery) {
+    alert("Please enter Roll Number / Certificate ID and Date of Birth.");
+    return;
+  }
+
+  if (!db) {
+    console.error("Firebase was not initialized.");
+    showInvalid();
+    return;
+  }
+
+  loader.classList.remove("hidden");
+  loader.classList.add("flex");
+  button.disabled = true;
+  button.textContent = "Verifying...";
+
+  try {
+    const snapshot = await db.collection("students").get();
+
+    let matchedStudent = null;
+    let verifiedStudent = null;
+
+    snapshot.forEach(doc => {
+      const data = doc.data() || {};
+      const identifiers = getIdentifiers(data, doc.id);
+
+      if (identifiers.includes(query)) {
+        matchedStudent = data;
+
+        const storedDob = normalizeDob(
+          data.dob !== undefined ? data.dob :
+          data.dateOfBirth !== undefined ? data.dateOfBirth :
+          data.date_of_birth
+        );
+
+        if (storedDob && storedDob === dobQuery) {
+          verifiedStudent = data;
         }
+      }
+    });
 
+    if (verifiedStudent) {
+      currentStudent = verifiedStudent;
+      setStudentDetails(verifiedStudent);
 
+      resultBox.classList.remove("hidden");
+      setTimeout(() => {
+        resultBox.classList.remove("opacity-0");
+      }, 50);
+    } else {
+      showInvalid();
+    }
 
-        /* =====================================================
-           DOWNLOAD CERTIFICATE
-           ===================================================== */
+  } catch (error) {
+    console.error("Firebase verification error:", error);
+    showInvalid();
 
-        function downloadCertificate() {
+  } finally {
+    loader.classList.add("hidden");
+    loader.classList.remove("flex");
+    button.disabled = false;
+    button.textContent = "Verify Record";
+  }
+}
 
+/* CERTIFICATE DOWNLOAD */
+function downloadCertificate() {
+  openDocument("certificateUrl", "Certificate");
+}
 
-            if (!currentStudent) {
+/* MARKSHEET DOWNLOAD */
+function downloadMarksheet() {
+  openDocument("marksheetUrl", "Marksheet");
+}
 
-                return;
+function openDocument(field, label) {
+  if (!currentStudent) {
+    alert("Please verify the candidate first.");
+    return;
+  }
 
-            }
+  const url = currentStudent[field];
 
+  if (typeof url === "string" && /^https?:\/\//i.test(url.trim())) {
+    window.open(url.trim(), "_blank", "noopener,noreferrer");
+  } else {
+    alert(label + " link not available.");
+  }
+}
 
-            if (
-                currentStudent.certificateUrl
-            ) {
+/* ENTER KEY */
+document.addEventListener("DOMContentLoaded", function() {
+  ["searchInput", "dobInput"].forEach(function(id) {
+    const input = document.getElementById(id);
+    input.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        verifyStudent();
+      }
+    });
+  });
+});
+</script>
 
-
-                window.open(
-                    currentStudent.certificateUrl,
-                    "_blank"
-                );
-
-
-            }
-
-            else {
-
-
-                alert(
-                    `Certificate link not available for ${currentStudent.name}`
-                );
-
-            }
-
-        }
-
-
-
-        /* =====================================================
-           DOWNLOAD MARKSHEET
-           ===================================================== */
-
-        function downloadMarksheet() {
-
-
-            if (!currentStudent) {
-
-                return;
-
-            }
-
-
-            if (
-                currentStudent.marksheetUrl
-            ) {
-
-
-                window.open(
-                    currentStudent.marksheetUrl,
-                    "_blank"
-                );
-
-
-            }
-
-            else {
-
-
-                alert(
-                    `Marksheet li
+</body>
+</html>
